@@ -17,6 +17,6 @@ MonoBehaviour:
   puestoPotenciaPrevisto: 3
   estadisticasPendientes: 0
   iconoCana: {fileID: 0}
-  precio: 8000
+  precio: 3500
   poderCana: 3
   bonificacionTolerancia: 1

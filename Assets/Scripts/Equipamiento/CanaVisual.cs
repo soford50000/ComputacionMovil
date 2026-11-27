@@ -304,6 +304,7 @@ public sealed class CanaVisual : MonoBehaviour
         // El marcador sigue el valor real que controla RF4; la caña conserva
         // su flexión suavizada para que el movimiento visual no sea brusco.
         barraTension.EstablecerValor(usarTensionExterna ? tensionExterna : tension);
+        barraTension.EstablecerFranjaPremio(pesca.FranjaPremio);
     }
 
     private void ActualizarModelo()

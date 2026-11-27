@@ -16,7 +16,14 @@ public sealed class CapturaResultado
     public int Oro { get; }
     public int RecompensaEspecialInvasora { get; }
     public bool EspecieInvasora => Pez.esInvasora;
-    public bool NuevaEspecie { get; }
+    public bool NuevaEspecie { get; private set; }
+    public bool NuevoRecord { get; private set; }
+
+    internal void Registrar(CatalogoManager catalogo)
+    {
+        NuevaEspecie = catalogo.RegistrarCaptura(Pez, PesoKg, out bool record);
+        NuevoRecord = record;
+    }
 
     public CapturaResultado(PezData pez, bool nuevaEspecie = false)
     {
@@ -126,7 +133,8 @@ public class CapturaResultUI : MonoBehaviour
             bonoInvasora.text = "BONO DE CONTROL +$ " + resultado.RecompensaEspecialInvasora.ToString(cultura);
             animacionInvasora = StartCoroutine(RevelarBonoInvasora(resultado.RecompensaEspecialInvasora));
         }
-        avisoNuevaEspecie.SetActive(resultado.NuevaEspecie);
+        avisoNuevaEspecie.GetComponent<Text>().text = resultado.NuevoRecord ? "¡Récord personal de peso!" : "¡Nueva especie!";
+        avisoNuevaEspecie.SetActive(resultado.NuevaEspecie || resultado.NuevoRecord);
         ventana.SetActive(true);
     }
 
@@ -154,6 +162,7 @@ public class CapturaResultUI : MonoBehaviour
         out CapturaEvaluacion evaluacion)
     {
         evaluacion = CapturaCalculoRF5.Evaluar(pez, cana, porcentajeControlado);
+        if (ResultadoActual != null || capturaPendienteAvisoInvasora != null) return false;
         IntentoEvaluado?.Invoke(evaluacion);
 
         if (!evaluacion.Capturada)
@@ -162,13 +171,13 @@ public class CapturaResultUI : MonoBehaviour
             return false;
         }
 
-        bool nuevaEspecie = false;
+        var resultado = new CapturaResultado(pez);
         if (CatalogoManager.Instance == null)
             Debug.LogError("Falta CatalogoManager: no se pudo registrar la especie capturada.", this);
         else
-            nuevaEspecie = CatalogoManager.Instance.RegistrarCaptura(pez);
+            resultado.Registrar(CatalogoManager.Instance);
 
-        Mostrar(new CapturaResultado(pez, nuevaEspecie));
+        Mostrar(resultado);
         return true;
     }
 

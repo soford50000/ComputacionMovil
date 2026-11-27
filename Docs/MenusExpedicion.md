@@ -31,7 +31,7 @@ El catálogo y las carnadas incorporan las cuatro imágenes originales del usuar
 
 Los importes visibles usan «$» en lugar de «oro»: saldo del HUD y su ventana, precios de cañas y carnadas, mensajes de saldo insuficiente y recompensa de captura. Las claves de guardado y los valores de la economía se conservan.
 
-Los precios de las cañas comprables se aumentaron diez veces para alargar la progresión: Abu Garcia Vengeance, $3.500; Daiwa DSK25-B/F662M, $8.000; Shimano Colt Sniper Limited 100H, $15.000. La Shimano Fx inicial sigue gratis. Las compras ya guardadas se conservan. Este ajuste no modifica recompensas ni estadísticas: las cuatro cañas aún tienen poder provisional 1 y tolerancia 0, con estadísticas pendientes.
+La Shimano Fx inicial es gratuita. La primera mejora es la Daiwa DSK25-B/F662M por $3.500, con 3 de poder y 1 de tolerancia. Le sigue la Abu Garcia Vengeance por $8.000, con 5 de poder y 2 de tolerancia. La Shimano Colt Sniper Limited 100H cuesta $15.000, con 7 de poder y 3 de tolerancia.
 
 La tensión actual depende de `fuerzaPez`, el poder de la caña, la pulsación del jugador y los tirones aleatorios. No usa directamente rareza ni peso del ejemplar; este último se sortea en `CapturaResultado` después de resolver la captura. Rareza, peso y longitud sí intervienen en la recompensa. Aumentar precios no cambia esa mecánica.
 

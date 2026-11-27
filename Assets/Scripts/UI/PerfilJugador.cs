@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>Registro local del nombre en el primer inicio, sin alterar la partida guardada.</summary>
 [DisallowMultipleComponent]
-public sealed class PerfilJugador : MonoBehaviour
+public sealed partial class PerfilJugador : MonoBehaviour
 {
     private const string ClaveNombre = "RoadToAmazonas.NombreJugador.v1";
     public const int LongitudMaximaNombre = 20;
@@ -24,6 +24,7 @@ public sealed class PerfilJugador : MonoBehaviour
 
     private void Start()
     {
+        ConstruirPerfil();
         if (pendiente) Construir();
     }
 
@@ -99,6 +100,7 @@ public sealed class PerfilJugador : MonoBehaviour
         pendiente = false;
         entradaNombre.DeactivateInputField();
         ventana.SetActive(false);
+        ActualizarIdentidad();
         RestaurarPesca();
     }
 
@@ -119,6 +121,7 @@ public sealed class PerfilJugador : MonoBehaviour
 
     private void OnEnable()
     {
+        if (lienzoPerfil != null) lienzoPerfil.SetActive(true);
         if (!pendiente) return;
         BloquearPesca();
         if (ventana != null) ventana.SetActive(true);
@@ -126,6 +129,8 @@ public sealed class PerfilJugador : MonoBehaviour
 
     private void OnDisable()
     {
+        CerrarPerfil();
+        if (lienzoPerfil != null) lienzoPerfil.SetActive(false);
         if (ventana != null) ventana.SetActive(false);
         RestaurarPesca();
     }
@@ -134,5 +139,6 @@ public sealed class PerfilJugador : MonoBehaviour
     {
         RestaurarPesca();
         if (ventana != null) Destroy(ventana);
+        if (lienzoPerfil != null) Destroy(lienzoPerfil);
     }
 }

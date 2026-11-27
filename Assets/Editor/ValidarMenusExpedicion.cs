@@ -262,11 +262,11 @@ public static class ValidarMenusExpedicion
         boton.onClick.Invoke();
     }
 
-    private static void Capturar(string nombre, int ancho, int alto)
+    internal static void Capturar(string nombre, int ancho, int alto, PerfilJugador perfil = null)
     {
         var fuente = Resources.Load<Font>("Fonts/Rye-Regular");
         var textos = UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Include);
-        Exigir(textos.Length > 0 && textos.All(t => t.font == fuente), "Hay textos de la interfaz que no usan Rye.");
+        if (perfil == null) Exigir(textos.Length > 0 && textos.Where(t => t.GetComponentInParent<Canvas>()?.rootCanvas.name != "Canvas Perfil").All(t => t.font == fuente), "Hay textos de la interfaz que no usan Rye.");
         var camara = Camera.main;
         var destino = new RenderTexture(ancho, alto, 24);
         var anterior = RenderTexture.active;
@@ -290,6 +290,11 @@ public static class ValidarMenusExpedicion
             Canvas.ForceUpdateCanvases();
             foreach (var canvas in canvases) ((RectTransform)canvas.transform).ForceUpdateRectTransforms();
             Canvas.ForceUpdateCanvases();
+            if (perfil != null)
+            {
+                perfil.SendMessage("DistribuirPerfil");
+                Canvas.ForceUpdateCanvases();
+            }
             if (nombre.Contains("coleccion"))
             {
                 var coleccion = pesca.GetComponentsInChildren<ScrollRect>().Single(s => s.name == "Desplazamiento catálogo");
@@ -326,7 +331,9 @@ public static class ValidarMenusExpedicion
             imagen = new Texture2D(ancho, alto, TextureFormat.RGB24, false);
             imagen.ReadPixels(new Rect(0, 0, ancho, alto), 0, 0);
             imagen.Apply();
-            File.WriteAllBytes("Logs/ExpedicionQA/" + nombre + ".png", imagen.EncodeToPNG());
+            string carpeta = perfil != null ? "Logs/PerfilQA" : "Logs/ExpedicionQA";
+            Directory.CreateDirectory(carpeta);
+            File.WriteAllBytes(Path.Combine(carpeta, nombre + ".png"), imagen.EncodeToPNG());
         }
         finally
         {

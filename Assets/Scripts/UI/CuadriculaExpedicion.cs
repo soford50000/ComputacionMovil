@@ -7,6 +7,7 @@ public sealed class CuadriculaExpedicion : MonoBehaviour
     public float AnchoPreferido = 215;
     public float Alto = 210;
     public int MaximoColumnas = 4;
+    public bool CeldasCuadradas;
     private UnityEngine.UI.GridLayoutGroup cuadricula;
 
     private void OnEnable() { Actualizar(); }
@@ -22,6 +23,7 @@ public sealed class CuadriculaExpedicion : MonoBehaviour
         int columnas = Mathf.Clamp(Mathf.FloorToInt((ancho + espacio) / (AnchoPreferido + espacio)), 1, MaximoColumnas);
         cuadricula.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount;
         cuadricula.constraintCount = columnas;
-        cuadricula.cellSize = new Vector2((ancho - (columnas - 1) * espacio) / columnas, Alto);
+        float anchoCelda = (ancho - (columnas - 1) * espacio) / columnas;
+        cuadricula.cellSize = CeldasCuadradas ? Vector2.one * Mathf.Min(anchoCelda, Alto) : new Vector2(anchoCelda, Alto);
     }
 }

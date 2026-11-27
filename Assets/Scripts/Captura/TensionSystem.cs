@@ -25,6 +25,11 @@ public class TensionSystem : MonoBehaviour
     [SerializeField] private bool simularPiqueAutomatico = true;
     [SerializeField] private Vector2 demoraPique = new Vector2(2f, 4f);
     [SerializeField, Min(1f)] private float duracionForcejeo = 8f;
+    [SerializeField, Min(1)] private int oroPorPrecision = 10;
+    private double premioFranjaActual;
+    private const float AnchoFranjaPremio = 0.08f;
+    public Vector2 FranjaPremio { get; private set; }
+    private int fotogramaPique;
     [Header("RF4: tensión vinculada al toque")]
     [SerializeField, Min(0.05f)] private float velocidadSubidaTension = 0.38f;
     [SerializeField, Min(0.05f)] private float velocidadBajadaTension = 0.506f;
@@ -175,6 +180,7 @@ public class TensionSystem : MonoBehaviour
         }
 
         LeerEntradaDeZona();
+        ComprobarPremioDePrecision();
         ActualizarForcejeo();
     }
 
@@ -303,6 +309,9 @@ public class TensionSystem : MonoBehaviour
         tiempoForcejeo = 0f;
         tiempoEnZonaSegura = 0f;
         tensionActual = 0.5f;
+        premioFranjaActual = oroPorPrecision;
+        ColocarFranjaPremio(0f, 1f);
+        fotogramaPique = Time.frameCount;
         tiempoEnRojo = 0f;
         tironPendiente = 0f;
         velocidadTironPendiente = 0f;
@@ -319,7 +328,7 @@ public class TensionSystem : MonoBehaviour
         SetZonaActiva(true);
         hudLanzamiento.SetActive(false);
         ColocarMensajeDePique();
-        textoEstado.text = "¡PICÓ!";
+        textoEstado.text = "¡Picó! Pulsa cuando la esfera entre en la franja dorada.";
         PiqueDetectado?.Invoke();
         alPique.Invoke();
     }
@@ -523,6 +532,34 @@ public class TensionSystem : MonoBehaviour
             capturaMouse = true;
             CambiarEstadoPresion(true);
         }
+    }
+
+    private void ComprobarPremioDePrecision()
+    {
+        if (FranjaPremio == Vector2.zero || Time.frameCount == fotogramaPique ||
+            tensionActual < FranjaPremio.x || tensionActual > FranjaPremio.y)
+            return;
+
+        bool clic = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+        bool toque = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
+        if ((!clic && !toque) || EconomiaManager.Instance == null) return;
+
+        bool cabeIzquierda = FranjaPremio.x >= AnchoFranjaPremio;
+        bool cabeDerecha = 1f - FranjaPremio.y >= AnchoFranjaPremio;
+        if (cabeIzquierda && (!cabeDerecha || UnityEngine.Random.value < 0.5f))
+            ColocarFranjaPremio(0f, FranjaPremio.x);
+        else
+            ColocarFranjaPremio(FranjaPremio.y, 1f);
+        int oroGanado = (int)Math.Round(premioFranjaActual, MidpointRounding.AwayFromZero);
+        premioFranjaActual = Math.Min(int.MaxValue, premioFranjaActual * 1.5);
+        EconomiaManager.Instance.AgregarOro(oroGanado);
+        textoEstado.text = $"¡Buen pulso! +{oroGanado} de oro";
+    }
+
+    private void ColocarFranjaPremio(float minimo, float maximo)
+    {
+        float inicio = UnityEngine.Random.Range(minimo, maximo - AnchoFranjaPremio);
+        FranjaPremio = new Vector2(inicio, inicio + AnchoFranjaPremio);
     }
 
     private bool EstaDentroDeZona(Vector2 posicion)

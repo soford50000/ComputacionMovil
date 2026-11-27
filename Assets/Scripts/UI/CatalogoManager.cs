@@ -40,6 +40,7 @@ public sealed class CatalogoManager : MonoBehaviour
     private Button botonCatalogo;
     private TensionSystem sistemaPesca;
     private Material materialSilueta;
+    internal Material MaterialSilueta => materialSilueta;
     private FisheryManager gestorZonas;
     private Text tituloCatalogo, ayudaFicha, avisoSinEspecies;
 
@@ -84,12 +85,39 @@ public sealed class CatalogoManager : MonoBehaviour
         if (materialSilueta != null) Destroy(materialSilueta);
     }
 
-    /// <summary>Persiste el primer descubrimiento, sin duplicar capturas posteriores.</summary>
+    private static string ClaveConteo(PezData pez) => "RoadToAmazonas.Capturas.v1." + Uri.EscapeDataString(pez.name);
+    private static string ClavePeso(PezData pez) => "RoadToAmazonas.PesoRecord.v1." + Uri.EscapeDataString(pez.name);
+
+    public static int CantidadCapturada(PezData pez) =>
+        PlayerPrefs.GetInt(ClaveConteo(pez), PlayerPrefs.GetInt(ClaveDe(pez), 0));
+
+    public static bool ConteoEsMinimo(PezData pez) =>
+        PlayerPrefs.GetInt(ClaveConteo(pez) + ".minimo", 0) == 1 ||
+        (!PlayerPrefs.HasKey(ClaveConteo(pez)) && PlayerPrefs.GetInt(ClaveDe(pez), 0) == 1);
+
+    public static float PesoRecord(PezData pez) => PlayerPrefs.GetFloat(ClavePeso(pez), -1f);
+
+    public bool RegistrarCaptura(PezData pez, float peso, out bool superaRecord)
+    {
+        float anterior = PesoRecord(pez);
+        superaRecord = anterior >= 0 && peso > anterior;
+        if (peso > anterior) PlayerPrefs.SetFloat(ClavePeso(pez), peso);
+        return RegistrarCaptura(pez);
+    }
+
     public bool RegistrarCaptura(PezData pez)
     {
         if (pez == null) return false;
         string clave = ClaveDe(pez);
-        if (PlayerPrefs.GetInt(clave, 0) == 1) return false;
+        string conteo = ClaveConteo(pez);
+        int cantidad = CantidadCapturada(pez);
+        if (ConteoEsMinimo(pez)) PlayerPrefs.SetInt(conteo + ".minimo", 1);
+        if (cantidad < int.MaxValue) PlayerPrefs.SetInt(conteo, cantidad + 1);
+        if (PlayerPrefs.GetInt(clave, 0) == 1)
+        {
+            PlayerPrefs.Save();
+            return false;
+        }
 
         PlayerPrefs.SetInt(clave, 1);
         PlayerPrefs.Save();
@@ -171,6 +199,7 @@ public sealed class CatalogoManager : MonoBehaviour
             Vector2.up, Vector2.up, Vector2.up,
             new Vector2(24f, -24f), new Vector2(250f, 58f), Abrir);
         EstiloExpedicion.Borde(botonCatalogo.targetGraphic as Image, EstiloExpedicion.Dorado, 2);
+        MenuAccionesUI.Registrar(this, botonCatalogo, 0);
         CrearIconoMenu(botonCatalogo.transform);
         EstiloExpedicion.Texto(botonCatalogo.transform, "Acceso colección", "Colección de peces", 19,
             EstiloExpedicion.Papel, .23f, .08f, .96f, .92f);
@@ -331,6 +360,8 @@ public sealed class CatalogoManager : MonoBehaviour
         rangoDetalle.text = string.Format(Cultura,
             "Peso: {0:0.##}–{1:0.##} kg\nLongitud: {2:0.##}–{3:0.##} cm",
             pez.pesoMinimo, pez.pesoMaximo, pez.longitudMinima, pez.longitudMaxima);
+        float record = PesoRecord(pez);
+        rangoDetalle.text += record >= 0 ? "\nRécord personal: " + record.ToString("0.##", Cultura) + " kg" : "\nSin peso registrado";
         habitatDetalle.text = string.IsNullOrWhiteSpace(pez.descripcion)
             ? "Hábitat: " + (string.IsNullOrWhiteSpace(pez.habitat) ? "Amazonas" : pez.habitat)
             : pez.descripcion;

@@ -146,6 +146,7 @@ public sealed class CeboSelectorUI : MonoBehaviour
         acceso.pivot = new Vector2(0, 1);
         acceso.anchoredPosition = new Vector2(24, -156);
         acceso.sizeDelta = new Vector2(250, 58);
+        MenuAccionesUI.Registrar(this, abrir, 2);
         resumen = Texto(abrir.transform, "Carnada equipada", "", 17, .04f, .05f, .96f, .95f);
 
         ventana = Panel(lienzo.transform, "Menú de carnadas", new Color(0, 0, 0, .86f), 0, 0, 1, 1).gameObject;

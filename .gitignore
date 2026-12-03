@@ -14,6 +14,9 @@
 
 # Recordings can get excessive in size
 /[Rr]ecordings/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
+/.utmp/
 
 # Uncomment this line if you wish to ignore the asset store tools plugin
 # /[Aa]ssets/AssetStoreTools*
@@ -33,6 +36,7 @@ ExportedObj/
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
@@ -56,6 +60,8 @@ sysinfo.txt
 # Builds
 *.apk
 *.aab
+*.obb
+*.symbols.zip
 *.unitypackage
 *.app
 
@@ -79,3 +85,6 @@ crashlytics-build.properties
 *.png filter=lfs diff=lfs merge=lfs -text
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.psd filter=lfs diff=lfs merge=lfs -text
+Assets/_Recovery/
+Assets/_Recovery.meta
+Docs/Presentacion/.build/
